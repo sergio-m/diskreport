@@ -5,6 +5,8 @@ package scan
 import (
 	"io/fs"
 	"syscall"
+
+	"github.com/sergio-m/diskreport/internal/model"
 )
 
 // diskUsage returns the bytes actually allocated for a file, which is what the
@@ -31,4 +33,22 @@ func linkInfo(info fs.FileInfo) (fileID, uint64, bool) {
 		return fileID{}, 0, false
 	}
 	return fileID{dev: uint64(st.Dev), ino: uint64(st.Ino)}, uint64(st.Nlink), true
+}
+
+// volumeOf reports the size, used and free space of the filesystem holding path.
+func volumeOf(path string) (*model.Volume, bool) {
+	var st syscall.Statfs_t
+	if err := syscall.Statfs(path, &st); err != nil {
+		return nil, false
+	}
+	bsize := int64(st.Bsize)
+	total := int64(st.Blocks) * bsize
+	free := int64(st.Bfree) * bsize
+	avail := int64(st.Bavail) * bsize
+	return &model.Volume{
+		Total: total,
+		Used:  total - free,
+		Free:  free,
+		Avail: avail,
+	}, true
 }

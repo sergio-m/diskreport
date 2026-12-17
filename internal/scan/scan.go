@@ -131,6 +131,9 @@ func Run(root string, opt Options) (*model.Snapshot, error) {
 	if host, err := os.Hostname(); err == nil {
 		snap.Hostname = host
 	}
+	if vol, ok := volumeOf(abs); ok {
+		snap.Volume = vol
+	}
 	rootNode.Sort(model.SortSize, true)
 	return snap, nil
 }

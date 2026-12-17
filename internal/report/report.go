@@ -32,9 +32,18 @@ func Print(w io.Writer, snap *model.Snapshot, opt Options) {
 
 	fmt.Fprintf(w, "%s\n", snap.Root)
 	fmt.Fprintf(w, "  scanned %s in %.2fs\n", snap.Created.Format("2006-01-02 15:04:05"), float64(snap.ElapsedMS)/1000)
-	fmt.Fprintf(w, "  disk %s   apparent %s   files %s   dirs %s   errors %d\n\n",
+	fmt.Fprintf(w, "  disk %s   apparent %s   files %s   dirs %s   errors %d\n",
 		format.Bytes(snap.Totals.Disk), format.Bytes(snap.Totals.Size),
 		format.Count(snap.Totals.Files), format.Count(snap.Totals.Dirs), snap.Totals.Errors)
+	if v := snap.Volume; v != nil {
+		pct := 0.0
+		if v.Total > 0 {
+			pct = float64(v.Used) / float64(v.Total) * 100
+		}
+		fmt.Fprintf(w, "  volume %s total   %s used (%.1f%%)   %s free\n",
+			format.Bytes(v.Total), format.Bytes(v.Used), pct, format.Bytes(v.Avail))
+	}
+	fmt.Fprintln(w)
 
 	if snap.Tree == nil {
 		fmt.Fprintln(w, "  (empty snapshot)")

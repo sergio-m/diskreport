@@ -36,6 +36,14 @@ type Totals struct {
 	Errors int64 `json:"errors"`
 }
 
+// Volume describes the filesystem holding the scan root.
+type Volume struct {
+	Total int64 `json:"total"`
+	Used  int64 `json:"used"`
+	Free  int64 `json:"free"`
+	Avail int64 `json:"avail"`
+}
+
 // Snapshot is the on-disk JSON document written by scan and read by
 // report and compare.
 type Snapshot struct {
@@ -45,6 +53,7 @@ type Snapshot struct {
 	Created   time.Time `json:"created"`
 	Hostname  string    `json:"hostname,omitempty"`
 	ElapsedMS int64     `json:"elapsed_ms"`
+	Volume    *Volume   `json:"volume,omitempty"`
 	Totals    Totals    `json:"totals"`
 	Tree      *Node     `json:"tree"`
 }

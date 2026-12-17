@@ -34,6 +34,12 @@ Prints the total, file and directory counts, and the largest entries, and writes
 `diskreport-Library-20261217-102439.json` in the current directory. Use `-o` to
 choose the path, `-o -` to stream JSON to stdout, or `--no-save` to skip the file.
 
+The summary also reports the volume holding the scan root: total size, space
+used with a percentage, and space free. That is the whole filesystem, not just
+the scanned subtree, so it answers "how full is this drive" alongside "what is
+using the space". The same numbers are stored in the snapshot under `volume`
+(`total`, `used`, `free`, `avail`) and printed by `report`.
+
 Sizes are **allocated disk space** (blocks on the volume), which is what fills a
 drive. `--apparent` measures file length instead; the difference matters for
 sparse files, APFS clones and many small files.

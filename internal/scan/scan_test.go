@@ -107,6 +107,32 @@ func TestSymlinksNotFollowed(t *testing.T) {
 	}
 }
 
+func TestVolumeReported(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "a.txt"), 10)
+
+	snap, err := Run(dir, Options{Apparent: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snap.Volume == nil {
+		t.Skip("volume info unavailable on this platform")
+	}
+	v := snap.Volume
+	if v.Total <= 0 {
+		t.Errorf("total = %d, want > 0", v.Total)
+	}
+	if v.Used < 0 || v.Free < 0 || v.Avail < 0 {
+		t.Errorf("negative volume field: %+v", v)
+	}
+	if v.Used+v.Free != v.Total {
+		t.Errorf("used %d + free %d != total %d", v.Used, v.Free, v.Total)
+	}
+	if v.Avail > v.Free {
+		t.Errorf("avail %d exceeds free %d", v.Avail, v.Free)
+	}
+}
+
 func TestSortKeys(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, filepath.Join(dir, "b", "x"), 100)

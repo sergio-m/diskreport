@@ -19,7 +19,7 @@ import (
 	"github.com/sergio-m/diskreport/internal/tui"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -196,6 +196,14 @@ func cmdScan(args []string) error {
 func printScanSummary(w *os.File, snap *model.Snapshot) {
 	t := snap.Totals
 	fmt.Fprintf(w, "%s\n", snap.Root)
+	if v := snap.Volume; v != nil {
+		pct := 0.0
+		if v.Total > 0 {
+			pct = float64(v.Used) / float64(v.Total) * 100
+		}
+		fmt.Fprintf(w, "  volume %s total   %s used (%.1f%%)   %s free\n",
+			format.Bytes(v.Total), format.Bytes(v.Used), pct, format.Bytes(v.Avail))
+	}
 	fmt.Fprintf(w, "  disk %s   apparent %s   files %s   dirs %s   errors %d   %.2fs\n",
 		format.Bytes(t.Disk), format.Bytes(t.Size), format.Count(t.Files),
 		format.Count(t.Dirs), t.Errors, float64(snap.ElapsedMS)/1000)
